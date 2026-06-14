@@ -2,416 +2,908 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Расчёт стоимости мебели</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Тест калькулятора мебели | Мария-Мебель</title>
     <style>
-        /* СБРОС СТИЛЕЙ ДЛЯ КАЛЬКУЛЯТОРА */
-        .mm-calc * {
+        /* Базовые стили для тестовой страницы */
+        * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-
-        /* ОСНОВНОЙ БЛОК — НАСЛЕДУЕТ СТИЛИ САЙТА */
-        .mm-calc {
-            max-width: 100%;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            font-size: 14px;
-            line-height: 1.4;
-            color: #2c3e44; /* Спокойный серо-зелёный, как на сайте */
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9edf2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
         }
-
-        /* КАРТОЧКА КАЛЬКУЛЯТОРА — МИНИМАЛИСТИЧНАЯ, СВЕТЛО-СЕРАЯ */
-        .mm-calc-card {
-            background: #f9fafb;
-            border-radius: 12px;
-            border: 1px solid #e5e9ec;
-            overflow: hidden;
-            transition: all 0.2s ease;
+        
+        .test-container {
+            max-width: 1400px;
+            margin: 0 auto;
         }
-
-        /* ЗАГОЛОВОК — КАК У КАРТОЧЕК ТОВАРОВ */
-        .mm-calc-header {
-            background: #ffffff;
-            padding: 16px 20px;
-            border-bottom: 1px solid #eef2f4;
+        
+        /* Заголовок тестовой страницы */
+        .test-header {
+            text-align: center;
+            margin-bottom: 40px;
         }
-
-        .mm-calc-header h4 {
+        
+        .test-header h1 {
+            font-size: 32px;
+            color: #1f3b43;
+            margin-bottom: 12px;
+        }
+        
+        .test-header p {
+            color: #6f8e9c;
             font-size: 16px;
-            font-weight: 600;
+        }
+        
+        .test-badge {
+            display: inline-block;
+            background: #dec363;
             color: #1f3b43;
-            margin: 0;
-            letter-spacing: -0.2px;
-        }
-
-        .mm-calc-header p {
-            font-size: 12px;
-            color: #7f8f96;
-            margin-top: 4px;
-        }
-
-        /* СЕТКА: ОПЦИИ + РЕЗУЛЬТАТ */
-        .mm-calc-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            padding: 20px;
-        }
-
-        .mm-calc-options {
-            flex: 2;
-            min-width: 220px;
-        }
-
-        .mm-calc-result {
-            flex: 1;
-            min-width: 180px;
-            background: #ffffff;
-            border-radius: 10px;
-            padding: 16px;
-            border: 1px solid #eef2f4;
-            text-align: center;
-        }
-
-        /* БЛОК С ОДНОЙ ГРУППОЙ (ТИП, МАТЕРИАЛ, РАЗМЕР) */
-        .mm-opt-group {
-            margin-bottom: 18px;
-        }
-
-        .mm-opt-label {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
             font-weight: 600;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #6f8b94;
-            margin-bottom: 8px;
+            margin-top: 12px;
         }
-
-        /* РАДИО-КНОПКИ В ВИДЕ ПЛАНОК */
-        .mm-radio-list {
+        
+        /* Информация о тестовом режиме */
+        .test-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 30px;
             display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .mm-radio-item {
-            display: inline-flex;
             align-items: center;
-            gap: 6px;
-            background: #ffffff;
-            border: 1px solid #dfe5e9;
-            border-radius: 40px;
-            padding: 5px 12px;
-            font-size: 13px;
-            font-weight: 500;
-            color: #2c3e44;
-            cursor: pointer;
-            transition: all 0.15s;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
         }
-
-        .mm-radio-item:hover {
-            background: #f3f5f6;
-            border-color: #cbd7df;
+        
+        .test-info-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
-
-        /* Активное состояние */
-        .mm-radio-item.active {
-            background: #1f3b43;  /* Тёмный, но спокойный акцент, как у кнопки "Бесплатный замер" */
-            border-color: #1f3b43;
-            color: white;
+        
+        .test-info-icon {
+            font-size: 24px;
         }
-
-        .mm-radio-item input {
-            display: none;
-        }
-
-        /* ЦЕНА */
-        .mm-price-label {
-            font-size: 11px;
-            text-transform: uppercase;
-            color: #6f8b94;
-            margin-bottom: 5px;
-        }
-
-        .mm-price-value {
-            font-size: 28px;
-            font-weight: 700;
-            color: #1f3b43;
-            line-height: 1.2;
-        }
-
-        .mm-price-value small {
+        
+        .test-info-text {
             font-size: 14px;
-            font-weight: 500;
+            color: #856404;
         }
-
-        .mm-note {
-            font-size: 10px;
-            color: #9aabb2;
-            margin-top: 12px;
-            border-top: 1px solid #eef2f4;
-            padding-top: 12px;
+        
+        .test-info-text strong {
+            color: #664d03;
         }
-
-        /* КНОПКА — КАК НА САЙТЕ (ЧЁРНО-СЕРАЯ) */
-        .mm-btn {
-            background: #2c3e44;
-            border: none;
-            border-radius: 30px;
-            padding: 8px 16px;
-            font-size: 13px;
-            font-weight: 500;
+        
+        .test-mode-btn {
+            background: #1f3b43;
             color: white;
-            width: 100%;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
             cursor: pointer;
-            transition: 0.15s;
-            margin-top: 12px;
-            text-align: center;
+            font-size: 13px;
+            transition: all 0.2s;
         }
-
-        .mm-btn:hover {
-            background: #1f2f35;
+        
+        .test-mode-btn:hover {
+            background: #2c5a66;
         }
-
-        /* Адаптивность */
-        @media (max-width: 580px) {
-            .mm-calc-grid {
-                flex-direction: column;
-            }
-            .mm-price-value {
-                font-size: 24px;
-            }
+        
+        /* Имитация оригинального блока */
+        .home-work__content.active[data-tab="1"] {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .home-work__content.active[data-tab="1"] h2 {
+            font-size: 24px;
+            color: #1f3b43;
+            margin-bottom: 16px;
+        }
+        
+        .demo-text {
+            color: #6f8e9c;
+            line-height: 1.6;
+        }
+        
+        /* Лог отправки */
+        .test-log {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+            color: #eee;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .test-log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .test-log-title {
+            font-weight: 600;
+            color: #dec363;
+        }
+        
+        .test-log-clear {
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .test-log-clear:hover {
+            background: #333;
+            color: white;
+        }
+        
+        .test-log-content {
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+        
+        .log-entry {
+            margin-bottom: 12px;
+            padding: 8px;
+            background: #2a2a3e;
+            border-radius: 6px;
+            border-left: 3px solid #dec363;
+        }
+        
+        .log-time {
+            color: #888;
+            font-size: 11px;
+        }
+        
+        @media (max-width: 700px) {
+            body { padding: 20px 15px; }
+            .test-header h1 { font-size: 24px; }
+            .home-work__content.active[data-tab="1"] { padding: 20px; }
         }
     </style>
 </head>
 <body>
-<!--  КАЛЬКУЛЯТОР - ВСТАВЛЯТЬ ЭТОТ БЛОК ЦЕЛИКОМ  -->
-<div class="mm-calc">
-    <div class="mm-calc-card">
-        <div class="mm-calc-header">
-            <h4>🧮 Рассчитать стоимость мебели</h4>
-            <p>Выберите параметры — предварительная цена обновится автоматически</p>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🧮 Тест калькулятора мебели</h1>
+            <p>Полная копия рабочего калькулятора с тестовым режимом отправки</p>
+            <div class="test-badge">⚡ GitHub Pages Ready</div>
         </div>
-
-        <div class="mm-calc-grid">
-            <!-- Левая колонка с опциями -->
-            <div class="mm-calc-options">
-                <!-- Тип мебели -->
-                <div class="mm-opt-group">
-                    <div class="mm-opt-label">Тип мебели</div>
-                    <div class="mm-radio-list" id="mm-type-list">
-                        <!-- Данные подставятся через JS -->
-                    </div>
-                </div>
-                <!-- Материал фасада -->
-                <div class="mm-opt-group">
-                    <div class="mm-opt-label">Материал фасада</div>
-                    <div class="mm-radio-list" id="mm-material-list"></div>
-                </div>
-                <!-- Размер помещения -->
-                <div class="mm-opt-group">
-                    <div class="mm-opt-label">Площадь помещения</div>
-                    <div class="mm-radio-list" id="mm-size-list"></div>
-                </div>
-
-                <button class="mm-btn" id="mm-exact-btn">📞 Запросить точный расчёт</button>
+        
+        <div class="test-info">
+            <div class="test-info-left">
+                <span class="test-info-icon">🧪</span>
+                <span class="test-info-text">
+                    <strong>Тестовый режим:</strong> Формы не отправляются на сервер, данные выводятся в лог ниже
+                </span>
             </div>
-
-            <!-- Правая колонка: итоговая цена -->
-            <div class="mm-calc-result">
-                <div class="mm-price-label">Ориентировочная стоимость</div>
-                <div class="mm-price-value" id="mm-price-display">
-                    <small>₽</small> 150 000
-                </div>
-                <div class="mm-note">
-                    ⚡ Окончательная цена после замера<br>
-                    Бесплатный выезд дизайнера
-                </div>
+            <button class="test-mode-btn" id="toggle-test-mode">🔧 Показать лог отправки</button>
+        </div>
+        
+        <!-- Имитация оригинального блока, в который вставляется калькулятор -->
+        <div class="home-work__content active" data-tab="1">
+            <h2>🏠 Мебель на заказ</h2>
+            <div class="demo-text">
+                <p>Индивидуальное производство мебели по вашим размерам. Собственное производство, гарантия 5 лет.</p>
+                <p style="margin-top: 12px;">👇 <strong>Калькулятор появится ниже</strong> 👇</p>
+            </div>
+        </div>
+        
+        <div class="test-log" id="test-log" style="display: none;">
+            <div class="test-log-header">
+                <span class="test-log-title">📋 Лог отправки форм</span>
+                <button class="test-log-clear" id="clear-log">Очистить</button>
+            </div>
+            <div class="test-log-content" id="log-content">
+                <div class="log-entry">✨ Готов к тестированию. Выберите параметры и нажмите "Получить точный расчёт"</div>
             </div>
         </div>
     </div>
-</div>
 
-<script>
-    (function() {
-        // ---------------------------------------------------------------
-        // ЦЕНОВАЯ МАТРИЦА (реалистичная, на основе данных из ваших файлов)
-        // ---------------------------------------------------------------
-        const priceMatrix = {
-            kitchen: {   // Кухня
-                ldsp_eco:    { small: 145000, medium: 189000, large: 245000, xlarge: 324000 },
-                ldsp_premium:{ small: 199000, medium: 269000, large: 325000, xlarge: 415000 },
-                oak:         { small: 245000, medium: 299000, large: 389000, xlarge: 499000 },
-                ash:         { small: 289000, medium: 359000, large: 445000, xlarge: 569000 }
-            },
-            wardrobe: {    // Шкаф / гардеробная
-                ldsp_eco:    { small: 125000, medium: 168000, large: 220000, xlarge: 290000 },
-                ldsp_premium:{ small: 165000, medium: 210000, large: 269000, xlarge: 349000 },
-                oak:         { small: 229000, medium: 285000, large: 345000, xlarge: 428000 },
-                ash:         { small: 270000, medium: 325000, large: 399000, xlarge: 489000 }
-            },
-            living: {      // Гостиная / кабинет
-                ldsp_eco:    { small: 140000, medium: 185000, large: 240000, xlarge: 310000 },
-                ldsp_premium:{ small: 190000, medium: 245000, large: 299000, xlarge: 382000 },
-                oak:         { small: 250000, medium: 314000, large: 375000, xlarge: 470000 },
-                ash:         { small: 299000, medium: 369000, large: 445000, xlarge: 540000 }
+    <script>
+        // ========== ТЕСТОВАЯ ФУНКЦИЯ ДЛЯ ПЕРЕХВАТА ОТПРАВКИ ==========
+        // Переопределяем fetch для тестового режима
+        const originalFetch = window.fetch;
+        let testModeEnabled = true;
+        
+        // Функция для добавления записи в лог
+        function addLogEntry(data, type = 'form_submit') {
+            const logContent = document.getElementById('log-content');
+            if (!logContent) return;
+            
+            const time = new Date().toLocaleTimeString('ru-RU');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            
+            if (type === 'form_submit') {
+                entry.innerHTML = `
+                    <div class="log-time">🕐 ${time} - ОТПРАВКА ФОРМЫ</div>
+                    <div style="margin-top: 6px;"><strong>📦 Данные:</strong></div>
+                    <pre style="margin-top: 6px; font-size: 12px; overflow-x: auto;">${JSON.stringify(data, null, 2)}</pre>
+                    <div style="margin-top: 6px; color: #4ade80;">✅ Тест: форма успешно перехвачена</div>
+                `;
+            } else if (type === 'calc_click') {
+                entry.innerHTML = `
+                    <div class="log-time">🕐 ${time} - КЛИК ПО КНОПКЕ</div>
+                    <div><strong>Выбранные параметры:</strong> ${data.params}</div>
+                    <div><strong>Стоимость:</strong> ${data.price}</div>
+                `;
             }
-        };
-
-        // Отображаемые названия (короткие и понятные)
-        const typeNames = {
-            kitchen: "Кухня",
-            wardrobe: "Шкаф / гардеробная",
-            living: "Гостиная / кабинет"
-        };
-        const materialNames = {
-            ldsp_eco: "ЛДСП эконом",
-            ldsp_premium: "ЛДСП премиум",
-            oak: "Массив дуба",
-            ash: "Массив ясеня"
-        };
-        const sizeNames = {
-            small: "до 8 м²",
-            medium: "8–15 м²",
-            large: "15–25 м²",
-            xlarge: "более 25 м²"
-        };
-
-        // Текущее состояние
-        let current = {
-            type: "kitchen",
-            material: "ldsp_eco",
-            size: "small"
-        };
-
-        // Функция форматирования цены
-        function formatPrice(p) {
-            return new Intl.NumberFormat('ru-RU').format(p);
-        }
-
-        // Обновить отображение цены
-        function updatePrice() {
-            const price = priceMatrix[current.type]?.[current.material]?.[current.size] || 150000;
-            const priceEl = document.getElementById("mm-price-display");
-            if (priceEl) {
-                priceEl.innerHTML = `<small>₽</small> ${formatPrice(price)}`;
-                // Лёгкая анимация (почти незаметная, без ярких эффектов)
-                priceEl.style.transform = "scale(1.01)";
-                setTimeout(() => { if(priceEl) priceEl.style.transform = ""; }, 120);
+            
+            logContent.insertBefore(entry, logContent.firstChild);
+            
+            // Ограничиваем количество записей
+            while (logContent.children.length > 20) {
+                logContent.removeChild(logContent.lastChild);
             }
         }
-
-        // Построить интерфейс (радио-кнопки)
-        function buildUI() {
-            // Группа "Тип мебели"
-            const typeContainer = document.getElementById("mm-type-list");
-            if (typeContainer) {
-                typeContainer.innerHTML = "";
-                for (const [key, label] of Object.entries(typeNames)) {
-                    const isActive = (current.type === key);
-                    const btn = createRadioButton(label, isActive, () => {
-                        current.type = key;
-                        updatePrice();
-                        syncActiveState();
-                    });
-                    typeContainer.appendChild(btn);
+        
+        // Перехват fetch для WordPress AJAX
+        window.fetch = function(...args) {
+            const url = args[0];
+            const options = args[1] || {};
+            
+            // Если тестовый режим и это запрос к admin-ajax.php
+            if (testModeEnabled && typeof url === 'string' && url.includes('/wp-admin/admin-ajax.php')) {
+                console.log('📡 Тестовый режим: перехвачен AJAX запрос', options.body);
+                
+                // Парсим FormData
+                let formData = {};
+                if (options.body instanceof FormData) {
+                    for (let [key, value] of options.body.entries()) {
+                        formData[key] = value;
+                    }
+                }
+                
+                addLogEntry(formData, 'form_submit');
+                
+                // Возвращаем успешный ответ
+                return Promise.resolve({
+                    ok: true,
+                    json: () => Promise.resolve({ success: true, message: 'Тестовая отправка успешна' })
+                });
+            }
+            
+            // Иначе обычный запрос
+            return originalFetch.apply(this, args);
+        };
+        
+        // ========== ОРИГИНАЛЬНЫЙ СКРИПТ КАЛЬКУЛЯТОРА ==========
+        (function() {
+            // Находим целевой блок
+            const targetBlock = document.querySelector('.home-work__content.active[data-tab="1"]');
+            if (!targetBlock) {
+                console.error('❌ Блок не найден');
+                return;
+            }
+            
+            // Удаляем старые версии
+            document.querySelectorAll('.mm-calc-simple, #mm-popup-simple').forEach(el => el.remove());
+            
+            // ========== СТИЛИ ==========
+            const style = document.createElement('style');
+            style.textContent = `
+                .mm-calc-simple { 
+                    background: #fff; 
+                    border-radius: 16px; 
+                    border: 1px solid #eef2f5; 
+                    margin: 40px auto; 
+                    max-width: 1300px;
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                }
+                .mm-calc-header-simple { 
+                    background: #1f3b43;
+                    padding: 24px;
+                    text-align: center;
+                }
+                .mm-calc-header-simple h3 { 
+                    font-size: 24px; 
+                    font-weight: 700; 
+                    color: #dec363;
+                    margin: 0 0 8px; 
+                    letter-spacing: 1px;
+                }
+                .mm-calc-header-simple p { 
+                    font-size: 14px; 
+                    color: rgba(255,255,255,0.8); 
+                    margin: 0; 
+                }
+                .mm-calc-grid-simple { 
+                    display: flex; 
+                    flex-wrap: wrap; 
+                    gap: 30px; 
+                    padding: 28px; 
+                }
+                .mm-calc-options-simple { 
+                    flex: 2; 
+                    min-width: 260px; 
+                }
+                .mm-calc-result-simple { 
+                    flex: 1; 
+                    min-width: 240px; 
+                    background: #f8fafc; 
+                    border-radius: 16px; 
+                    padding: 28px 20px; 
+                    text-align: center; 
+                    border: 1px solid #eef2f5; 
+                }
+                .mm-opt-group-simple { 
+                    margin-bottom: 28px; 
+                }
+                .mm-opt-label-simple { 
+                    font-size: 13px; 
+                    font-weight: 600; 
+                    text-transform: uppercase; 
+                    letter-spacing: 0.8px; 
+                    color: #6f8e9c; 
+                    margin-bottom: 14px; 
+                }
+                .mm-radio-list-simple { 
+                    display: flex; 
+                    flex-wrap: wrap; 
+                    gap: 10px; 
+                }
+                .mm-radio-item-simple { 
+                    background: #fff; 
+                    border: 1px solid #e2e8f0; 
+                    border-radius: 40px; 
+                    padding: 8px 18px; 
+                    font-size: 14px; 
+                    font-weight: 500; 
+                    color: #2c3e44; 
+                    cursor: pointer; 
+                    transition: all 0.2s; 
+                }
+                .mm-radio-item-simple:hover { 
+                    background: #f1f5f9; 
+                    border-color: #cbd5e1; 
+                }
+                .mm-radio-item-simple.active { 
+                    background: #1f3b43; 
+                    border-color: #1f3b43; 
+                    color: white; 
+                }
+                .mm-price-label-simple { 
+                    font-size: 12px; 
+                    text-transform: uppercase; 
+                    letter-spacing: 2px; 
+                    color: #6f8e9c; 
+                    margin-bottom: 12px; 
+                }
+                .mm-price-value-simple { 
+                    font-size: 38px; 
+                    font-weight: 800; 
+                    color: #1f3b43; 
+                    line-height: 1.1; 
+                    margin-bottom: 16px;
+                    transition: transform 0.2s ease;
+                }
+                .mm-price-value-simple span { 
+                    font-size: 28px; 
+                    font-weight: 700; 
+                }
+                .mm-free-text {
+                    font-size: 13px;
+                    font-weight: 500;
+                    color: #1f3b43;
+                    background: #f0f4fa;
+                    display: inline-block;
+                    padding: 6px 14px;
+                    border-radius: 30px;
+                    margin-top: 8px;
+                }
+                .mm-note-simple { 
+                    font-size: 11px; 
+                    color: #9aabb5; 
+                    margin-top: 18px; 
+                    padding-top: 14px; 
+                    border-top: 1px solid #eef2f5; 
+                }
+                .mm-btn-simple { 
+                    background: #dec363; 
+                    border: none; 
+                    border-radius: 10px; 
+                    padding: 14px 20px; 
+                    font-size: 15px; 
+                    font-weight: 700; 
+                    color: #1f3b43; 
+                    width: 100%; 
+                    cursor: pointer; 
+                    transition: 0.2s; 
+                    margin-top: 20px; 
+                }
+                .mm-btn-simple:hover { 
+                    background: #c9ad4a; 
+                    transform: translateY(-2px);
+                }
+                .mm-heart-icon {
+                    color: #2ecc71 !important;
+                    margin-right: 6px;
+                    display: inline-block;
+                    font-size: 18px;
+                }
+                .mm-submit-btn .mm-heart-icon {
+                    color: #2ecc71 !important;
+                }
+                .mm-popup-overlay { 
+                    position: fixed; 
+                    top: 0; 
+                    left: 0; 
+                    width: 100%; 
+                    height: 100%; 
+                    background: rgba(0,0,0,0.6); 
+                    display: flex; 
+                    align-items: center; 
+                    justify-content: center; 
+                    z-index: 10000; 
+                    opacity: 0; 
+                    visibility: hidden; 
+                    transition: all 0.3s ease; 
+                }
+                .mm-popup-overlay.active { 
+                    opacity: 1; 
+                    visibility: visible; 
+                }
+                .mm-popup { 
+                    background: #fff; 
+                    border-radius: 20px; 
+                    max-width: 480px; 
+                    width: 90%; 
+                    padding: 32px; 
+                    position: relative; 
+                    transform: scale(0.9); 
+                    transition: transform 0.3s ease; 
+                }
+                .mm-popup-overlay.active .mm-popup { 
+                    transform: scale(1); 
+                }
+                .mm-popup-close { 
+                    position: absolute; 
+                    top: 16px; 
+                    right: 20px; 
+                    font-size: 28px; 
+                    cursor: pointer; 
+                    color: #999; 
+                    background: none; 
+                    border: none; 
+                }
+                .mm-popup-close:hover { color: #333; }
+                .mm-popup h4 { font-size: 22px; color: #1f3b43; margin-bottom: 8px; }
+                .mm-popup p { font-size: 14px; color: #6f8e9c; margin-bottom: 24px; }
+                .mm-form-group { margin-bottom: 20px; }
+                .mm-form-group input, .mm-form-group textarea { 
+                    width: 100%; 
+                    padding: 12px 16px; 
+                    border: 1px solid #e2e8f0; 
+                    border-radius: 12px; 
+                    font-size: 14px; 
+                    font-family: inherit; 
+                }
+                .mm-form-group input:focus, .mm-form-group textarea:focus { 
+                    outline: none; 
+                    border-color: #1f3b43; 
+                }
+                .mm-form-group textarea { min-height: 80px; }
+                .mm-checkbox-group { 
+                    display: flex; 
+                    align-items: flex-start; 
+                    gap: 10px; 
+                    margin: 20px 0; 
+                    font-size: 12px; 
+                    color: #6f8e9c; 
+                }
+                .mm-checkbox-group input { width: 16px; height: 16px; margin-top: 2px; cursor: pointer; }
+                .mm-checkbox-group label { cursor: pointer; line-height: 1.4; }
+                .mm-checkbox-group a { color: #dec363; text-decoration: underline; }
+                .mm-submit-btn { 
+                    background: #dec363; 
+                    border: none; 
+                    border-radius: 10px; 
+                    padding: 14px 24px; 
+                    font-size: 16px; 
+                    font-weight: 600; 
+                    color: #1f3b43; 
+                    width: 100%; 
+                    cursor: pointer; 
+                }
+                .mm-submit-btn:hover { background: #c9ad4a; }
+                .mm-success-msg { text-align: center; padding: 20px; }
+                .mm-success-msg svg { width: 60px; height: 60px; margin-bottom: 16px; }
+                @media (max-width: 700px) { 
+                    .mm-calc-grid-simple { flex-direction: column; padding: 20px; }
+                    .mm-price-value-simple { font-size: 32px; }
+                    .mm-price-value-simple span { font-size: 24px; }
+                    .mm-calc-header-simple h3 { font-size: 18px; }
+                    .mm-popup { padding: 24px; } 
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // ========== HTML ==========
+            const html = `
+                <div class="mm-calc-simple">
+                    <div class="mm-calc-header-simple">
+                        <h3>РАССЧИТАТЬ СТОИМОСТЬ ЗА 30 СЕКУНД</h3>
+                        <p>Выберите параметры — цена обновится автоматически</p>
+                    </div>
+                    <div class="mm-calc-grid-simple">
+                        <div class="mm-calc-options-simple">
+                            <div class="mm-opt-group-simple">
+                                <div class="mm-opt-label-simple">📐 ТИП МЕБЕЛИ</div>
+                                <div class="mm-radio-list-simple" id="mm-type-list-simple"></div>
+                            </div>
+                            <div class="mm-opt-group-simple">
+                                <div class="mm-opt-label-simple">🪵 МАТЕРИАЛ ФАСАДА</div>
+                                <div class="mm-radio-list-simple" id="mm-material-list-simple"></div>
+                            </div>
+                            <div class="mm-opt-group-simple">
+                                <div class="mm-opt-label-simple">📏 ПЛОЩАДЬ ПОМЕЩЕНИЯ</div>
+                                <div class="mm-radio-list-simple" id="mm-size-list-simple"></div>
+                            </div>
+                            <button class="mm-btn-simple" id="mm-exact-btn-simple">
+                                <span class="mm-heart-icon" style="color:#2ecc71 !important;">💚</span> 
+                                Получить точный расчёт
+                            </button>
+                        </div>
+                        <div class="mm-calc-result-simple">
+                            <div class="mm-price-label-simple">ОРИЕНТИРОВОЧНАЯ СТОИМОСТЬ</div>
+                            <div class="mm-price-value-simple" id="mm-price-display-simple"><span>₽</span> 150 000</div>
+                            <div class="mm-free-text">Бесплатный выезд дизайнера-конструктора</div>
+                            <div class="mm-note-simple">⚡ Итоговая цена после замера</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mm-popup-overlay" id="mm-popup-simple">
+                    <div class="mm-popup">
+                        <button class="mm-popup-close" id="mm-popup-close-simple">&times;</button>
+                        <div id="mm-popup-content-simple">
+                            <h4>📋 Запрос на точный расчёт</h4>
+                            <p>Заполните форму — наш дизайнер свяжется с вами</p>
+                            <form id="mm-callback-form-simple">
+                                <div class="mm-form-group">
+                                    <input type="text" name="name" placeholder="Ваше имя" required>
+                                </div>
+                                <div class="mm-form-group">
+                                    <input type="tel" name="phone" placeholder="Номер телефона *" required>
+                                </div>
+                                <div class="mm-form-group">
+                                    <textarea name="comment" placeholder="Комментарий"></textarea>
+                                </div>
+                                <div class="mm-checkbox-group">
+                                    <input type="checkbox" id="mm-consent-simple" required>
+                                    <label for="mm-consent-simple">
+                                        Я даю согласие на <a href="#" target="_blank">обработку персональных данных</a> 
+                                        и соглашаюсь с <a href="#" target="_blank">политикой конфиденциальности</a>
+                                    </label>
+                                </div>
+                                <input type="hidden" name="calculation" id="mm-selected-params-simple" value="">
+                                <input type="hidden" name="url" value="${window.location.href}">
+                                <button type="submit" class="mm-submit-btn">
+                                    <span style="color:#2ecc71 !important;">💚</span> Отправить заявку
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Вставляем HTML
+            targetBlock.insertAdjacentHTML('afterend', html);
+            
+            // ========== ДАННЫЕ ==========
+            const prices = {
+                kitchen: {
+                    ldsp_egger:    { small: 210000, medium: 275000, large: 317000, xlarge: 405000 },
+                    mdf_pvh:       { small: 240000, medium: 310000, large: 349000, xlarge: 455000 },
+                    plastic:       { small: 266000, medium: 335000, large: 379000, xlarge: 499000 },
+                    enamel:        { small: 296000, medium: 378000, large: 409000, xlarge: 533000 },
+                    oak:           { small: 335000, medium: 419000, large: 445000, xlarge: 599000 }
+                },
+                wardrobe: {
+                    ldsp_egger:    { small: 130000, medium: 190000, large: 215000, xlarge: 266000 },
+                    mdf_pvh:       { small: 160000, medium: 224000, large: 255000, xlarge: 295000 },
+                    plastic:       { small: 190000, medium: 245000, large: 275000, xlarge: 324000 },
+                    enamel:        { small: 240000, medium: 270000, large: 320000, xlarge: 357000 },
+                    oak:           { small: 295000, medium: 305000, large: 395000, xlarge: 415000 }
+                },
+                slidingWardrobe: {
+                    ldsp_egger:    { small: 130000, medium: 190000, large: 215000, xlarge: 266000 },
+                    mdf_pvh:       { small: 160000, medium: 224000, large: 255000, xlarge: 295000 },
+                    plastic:       { small: 190000, medium: 245000, large: 275000, xlarge: 324000 },
+                    enamel:        { small: 240000, medium: 270000, large: 320000, xlarge: 357000 },
+                    oak:           { small: 295000, medium: 305000, large: 395000, xlarge: 415000 }
+                },
+                dressingRoom: {
+                    ldsp_egger:    { small: 125000, medium: 169000, large: 250000, xlarge: 290000 },
+                    mdf_pvh:       { small: 146000, medium: 185000, large: 285000, xlarge: 349000 },
+                    plastic:       { small: 168000, medium: 250000, large: 320000, xlarge: 285000 },
+                    enamel:        { small: 199000, medium: 290000, large: 345000, xlarge: 423000 },
+                    oak:           { small: 245000, medium: 334000, large: 282000, xlarge: 465000 }
+                },
+                children: {
+                    ldsp_egger:    { small: 170000, medium: 190000, large: 250000, xlarge: 301000 },
+                    mdf_pvh:       { small: 211000, medium: 232000, large: 285000, xlarge: 329000 },
+                    plastic:       { small: 245000, medium: 265000, large: 325000, xlarge: 357000 },
+                    enamel:        { small: 299000, medium: 324000, large: 375000, xlarge: 440000 },
+                    oak:           { small: 335000, medium: 369000, large: 399000, xlarge: 484000 }
+                },
+                living: {
+                    ldsp_egger:    { small: 150000, medium: 190000, large: 220000, xlarge: 245000 },
+                    mdf_pvh:       { small: 165000, medium: 210000, large: 249000, xlarge: 389000 },
+                    plastic:       { small: 199000, medium: 240000, large: 269000, xlarge: 424000 },
+                    enamel:        { small: 235000, medium: 275000, large: 299000, xlarge: 362000 },
+                    oak:           { small: 266000, medium: 325000, large: 389000, xlarge: 445000 }
+                },
+                hallway: {
+                    ldsp_egger:    { small: 140000, medium: 165000, large: 189000, xlarge: 220000 },
+                    mdf_pvh:       { small: 165000, medium: 195000, large: 210000, xlarge: 249000 },
+                    plastic:       { small: 200000, medium: 220000, large: 240000, xlarge: 285000 },
+                    enamel:        { small: 240000, medium: 269000, large: 299000, xlarge: 349000 },
+                    oak:           { small: 299000, medium: 320000, large: 355000, xlarge: 415000 }
+                }
+            };
+            
+            const typeLabels = { 
+                kitchen: "Кухня", 
+                wardrobe: "Шкаф распашной", 
+                slidingWardrobe: "Шкаф-купе",
+                dressingRoom: "Гардеробная",
+                children: "Детская",
+                living: "Гостиная",
+                hallway: "Прихожая"
+            };
+            
+            const materialLabels = { 
+                ldsp_egger: "ЛДСП Egger", 
+                mdf_pvh: "МДФ ПВХ", 
+                plastic: "Пластик",
+                enamel: "Эмаль",
+                oak: "Массив дуба"
+            };
+            
+            const sizeLabels = { 
+                small: "до 8 м²", 
+                medium: "8–15 м²", 
+                large: "15–20 м²", 
+                xlarge: "более 25 м²" 
+            };
+            
+            let current = { type: "kitchen", material: "ldsp_egger", size: "small" };
+            
+            function formatPrice(p) { 
+                return new Intl.NumberFormat('ru-RU').format(p); 
+            }
+            function getCurrentPrice() { 
+                return prices[current.type]?.[current.material]?.[current.size] || 150000; 
+            }
+            
+            function updatePriceDisplay() {
+                const el = document.getElementById("mm-price-display-simple");
+                if (el) {
+                    el.style.transform = 'scale(1.05)';
+                    setTimeout(() => { if(el) el.style.transform = 'scale(1)'; }, 200);
+                    el.innerHTML = `<span>₽</span> ${formatPrice(getCurrentPrice())}`;
                 }
             }
-
-            // Группа "Материал"
-            const materialContainer = document.getElementById("mm-material-list");
-            if (materialContainer) {
-                materialContainer.innerHTML = "";
-                for (const [key, label] of Object.entries(materialNames)) {
-                    const isActive = (current.material === key);
-                    const btn = createRadioButton(label, isActive, () => {
-                        current.material = key;
-                        updatePrice();
-                        syncActiveState();
-                    });
-                    materialContainer.appendChild(btn);
+            
+            function updateActiveStyles() {
+                const typeKeys = Object.keys(typeLabels);
+                document.querySelectorAll('#mm-type-list-simple .mm-radio-item-simple').forEach((btn, i) => {
+                    if (typeKeys[i] === current.type) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+                const materialKeys = Object.keys(materialLabels);
+                document.querySelectorAll('#mm-material-list-simple .mm-radio-item-simple').forEach((btn, i) => {
+                    if (materialKeys[i] === current.material) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+                const sizeKeys = Object.keys(sizeLabels);
+                document.querySelectorAll('#mm-size-list-simple .mm-radio-item-simple').forEach((btn, i) => {
+                    if (sizeKeys[i] === current.size) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+            }
+            
+            function createRadioGroup(containerId, labels, currentKey, onChange) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = '';
+                for (const [key, label] of Object.entries(labels)) {
+                    const btn = document.createElement('div');
+                    btn.className = 'mm-radio-item-simple';
+                    if (key === currentKey) btn.classList.add('active');
+                    btn.textContent = label;
+                    btn.onclick = () => {
+                        onChange(key);
+                        updatePriceDisplay();
+                        updateActiveStyles();
+                    };
+                    container.appendChild(btn);
                 }
             }
-
-            // Группа "Размер"
-            const sizeContainer = document.getElementById("mm-size-list");
-            if (sizeContainer) {
-                sizeContainer.innerHTML = "";
-                for (const [key, label] of Object.entries(sizeNames)) {
-                    const isActive = (current.size === key);
-                    const btn = createRadioButton(label, isActive, () => {
-                        current.size = key;
-                        updatePrice();
-                        syncActiveState();
-                    });
-                    sizeContainer.appendChild(btn);
+            
+            createRadioGroup('mm-type-list-simple', typeLabels, current.type, (val) => current.type = val);
+            createRadioGroup('mm-material-list-simple', materialLabels, current.material, (val) => current.material = val);
+            createRadioGroup('mm-size-list-simple', sizeLabels, current.size, (val) => current.size = val);
+            updatePriceDisplay();
+            
+            // ========== ПОПАП ==========
+            const popup = document.getElementById('mm-popup-simple');
+            const exactBtn = document.getElementById('mm-exact-btn-simple');
+            const popupClose = document.getElementById('mm-popup-close-simple');
+            const hiddenParams = document.getElementById('mm-selected-params-simple');
+            
+            function openPopup() {
+                const paramsStr = `${typeLabels[current.type]}, ${materialLabels[current.material]}, ${sizeLabels[current.size]}`;
+                const priceStr = formatPrice(getCurrentPrice());
+                hiddenParams.value = `${paramsStr}, стоимость: ${priceStr} ₽`;
+                
+                // Добавляем в лог
+                if (typeof addLogEntry !== 'undefined') {
+                    addLogEntry({ params: paramsStr, price: priceStr }, 'calc_click');
                 }
+                
+                popup.classList.add('active');
             }
-
-            syncActiveState();
-            updatePrice();
+            function closePopup() { 
+                popup.classList.remove('active'); 
+            }
+            
+            if (exactBtn) {
+                exactBtn.onclick = function(e) {
+                    e.preventDefault();
+                    openPopup();
+                    return false;
+                };
+            }
+            if (popupClose) {
+                popupClose.onclick = closePopup;
+            }
+            if (popup) {
+                popup.onclick = function(e) { 
+                    if (e.target === popup) closePopup(); 
+                };
+            }
+            
+            // ========== ОТПРАВКА ФОРМЫ ==========
+            const form = document.getElementById('mm-callback-form-simple');
+            if (form) {
+                form.onsubmit = async (e) => {
+                    e.preventDefault();
+                    
+                    const consent = document.getElementById('mm-consent-simple');
+                    if (!consent.checked) {
+                        alert('Пожалуйста, дайте согласие на обработку персональных данных');
+                        return false;
+                    }
+                    
+                    const formData = new FormData(form);
+                    formData.append('action', 'send_form_data');
+                    formData.append('topic', 'Точный расчёт мебели');
+                    
+                    const btn = form.querySelector('.mm-submit-btn');
+                    const originalText = btn.textContent;
+                    btn.textContent = 'Отправка...';
+                    btn.disabled = true;
+                    
+                    try {
+                        // Для GitHub Pages используем тестовый режим
+                        if (testModeEnabled) {
+                            // Симулируем успешную отправку
+                            setTimeout(() => {
+                                const contentDiv = document.getElementById('mm-popup-content-simple');
+                                if (contentDiv) {
+                                    contentDiv.innerHTML = `
+                                        <div class="mm-success-msg">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="#4CAF50" stroke-width="2" width="60" height="60">
+                                                <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-linecap="round"/>
+                                            </svg>
+                                            <h4>✅ Заявка отправлена!</h4>
+                                            <p>Менеджер свяжется с вами в ближайшее время.</p>
+                                            <button class="mm-submit-btn" id="mm-success-close-simple">Закрыть</button>
+                                        </div>
+                                    `;
+                                    const closeBtn = document.getElementById('mm-success-close-simple');
+                                    if (closeBtn) {
+                                        closeBtn.onclick = closePopup;
+                                    }
+                                }
+                                btn.textContent = originalText;
+                                btn.disabled = false;
+                            }, 500);
+                        } else {
+                            const response = await fetch('/wp-admin/admin-ajax.php', { method: 'POST', body: formData });
+                            const data = await response.json();
+                            const contentDiv = document.getElementById('mm-popup-content-simple');
+                            if (data.success) {
+                                contentDiv.innerHTML = `
+                                    <div class="mm-success-msg">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#4CAF50" stroke-width="2" width="60" height="60">
+                                            <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-linecap="round"/>
+                                        </svg>
+                                        <h4>✅ Заявка отправлена!</h4>
+                                        <p>Менеджер свяжется с вами в ближайшее время.</p>
+                                        <button class="mm-submit-btn" id="mm-success-close-simple">Закрыть</button>
+                                    </div>
+                                `;
+                                const closeBtn = document.getElementById('mm-success-close-simple');
+                                if (closeBtn) {
+                                    closeBtn.onclick = closePopup;
+                                }
+                            } else {
+                                alert('Ошибка отправки. Позвоните: 8 800 200-14-10');
+                                closePopup();
+                            }
+                        }
+                    } catch(error) {
+                        alert('Ошибка соединения. Позвоните: 8 800 200-14-10');
+                        closePopup();
+                    } finally {
+                        btn.textContent = originalText;
+                        btn.disabled = false;
+                    }
+                    return false;
+                };
+            }
+            
+            console.log('✅ Калькулятор загружен с новыми категориями!');
+        })();
+        
+        // ========== УПРАВЛЕНИЕ ЛОГОМ ==========
+        const toggleBtn = document.getElementById('toggle-test-mode');
+        const logPanel = document.getElementById('test-log');
+        const clearBtn = document.getElementById('clear-log');
+        
+        if (toggleBtn) {
+            toggleBtn.onclick = () => {
+                if (logPanel.style.display === 'none') {
+                    logPanel.style.display = 'block';
+                    toggleBtn.textContent = '🙈 Скрыть лог отправки';
+                } else {
+                    logPanel.style.display = 'none';
+                    toggleBtn.textContent = '🔧 Показать лог отправки';
+                }
+            };
         }
-
-        // Создать один элемент радиокнопки (div стилизованный)
-        function createRadioButton(text, isActive, onClick) {
-            const div = document.createElement("div");
-            div.className = "mm-radio-item";
-            if (isActive) div.classList.add("active");
-            div.innerText = text;
-            div.addEventListener("click", () => {
-                onClick();
-            });
-            return div;
+        
+        if (clearBtn) {
+            clearBtn.onclick = () => {
+                const logContent = document.getElementById('log-content');
+                if (logContent) {
+                    logContent.innerHTML = '<div class="log-entry">✨ Лог очищен</div>';
+                }
+            };
         }
-
-        // Синхронизировать активные классы у всех кнопок (на случай внешнего обновления)
-        function syncActiveState() {
-            // Обновляем тип
-            const typeBtns = document.querySelectorAll("#mm-type-list .mm-radio-item");
-            const typeKeys = Object.keys(typeNames);
-            typeBtns.forEach((btn, idx) => {
-                const key = typeKeys[idx];
-                if (key === current.type) btn.classList.add("active");
-                else btn.classList.remove("active");
-            });
-
-            // Материал
-            const materialBtns = document.querySelectorAll("#mm-material-list .mm-radio-item");
-            const materialKeys = Object.keys(materialNames);
-            materialBtns.forEach((btn, idx) => {
-                const key = materialKeys[idx];
-                if (key === current.material) btn.classList.add("active");
-                else btn.classList.remove("active");
-            });
-
-            // Размер
-            const sizeBtns = document.querySelectorAll("#mm-size-list .mm-radio-item");
-            const sizeKeys = Object.keys(sizeNames);
-            sizeBtns.forEach((btn, idx) => {
-                const key = sizeKeys[idx];
-                if (key === current.size) btn.classList.add("active");
-                else btn.classList.remove("active");
-            });
-        }
-
-        // Кнопка "Точный расчёт" (имитация)
-        function setupExactButton() {
-            const btn = document.getElementById("mm-exact-btn");
-            if (!btn) return;
-            btn.addEventListener("click", () => {
-                const typeName = typeNames[current.type];
-                const materialName = materialNames[current.material];
-                const sizeName = sizeNames[current.size];
-                const price = priceMatrix[current.type]?.[current.material]?.[current.size] || 150000;
-                alert(`🔍 Предварительный расчёт:\n\n${typeName}\n${materialName}\nПлощадь: ${sizeName}\n\n💰 Стоимость: ${formatPrice(price)} ₽\n\n✅ Для точного расчёта и бесплатного замера оставьте заявку на сайте или позвоните нам.\n📞 8 800 200-14-10`);
-            });
-        }
-
-        // Запуск
-        buildUI();
-        setupExactButton();
-    })();
-</script>
+        
+        console.log('🧪 Тестовый режим активен. Все формы будут перехвачены и выведены в лог.');
+    </script>
 </body>
 </html>
