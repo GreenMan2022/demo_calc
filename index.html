@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расчёт стоимости мебели</title>
+    <style>
+        /* СБРОС СТИЛЕЙ ДЛЯ КАЛЬКУЛЯТОРА */
+        .mm-calc * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ОСНОВНОЙ БЛОК — НАСЛЕДУЕТ СТИЛИ САЙТА */
+        .mm-calc {
+            max-width: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.4;
+            color: #2c3e44; /* Спокойный серо-зелёный, как на сайте */
+        }
+
+        /* КАРТОЧКА КАЛЬКУЛЯТОРА — МИНИМАЛИСТИЧНАЯ, СВЕТЛО-СЕРАЯ */
+        .mm-calc-card {
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid #e5e9ec;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* ЗАГОЛОВОК — КАК У КАРТОЧЕК ТОВАРОВ */
+        .mm-calc-header {
+            background: #ffffff;
+            padding: 16px 20px;
+            border-bottom: 1px solid #eef2f4;
+        }
+
+        .mm-calc-header h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f3b43;
+            margin: 0;
+            letter-spacing: -0.2px;
+        }
+
+        .mm-calc-header p {
+            font-size: 12px;
+            color: #7f8f96;
+            margin-top: 4px;
+        }
+
+        /* СЕТКА: ОПЦИИ + РЕЗУЛЬТАТ */
+        .mm-calc-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .mm-calc-options {
+            flex: 2;
+            min-width: 220px;
+        }
+
+        .mm-calc-result {
+            flex: 1;
+            min-width: 180px;
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 16px;
+            border: 1px solid #eef2f4;
+            text-align: center;
+        }
+
+        /* БЛОК С ОДНОЙ ГРУППОЙ (ТИП, МАТЕРИАЛ, РАЗМЕР) */
+        .mm-opt-group {
+            margin-bottom: 18px;
+        }
+
+        .mm-opt-label {
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6f8b94;
+            margin-bottom: 8px;
+        }
+
+        /* РАДИО-КНОПКИ В ВИДЕ ПЛАНОК */
+        .mm-radio-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mm-radio-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            border: 1px solid #dfe5e9;
+            border-radius: 40px;
+            padding: 5px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #2c3e44;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .mm-radio-item:hover {
+            background: #f3f5f6;
+            border-color: #cbd7df;
+        }
+
+        /* Активное состояние */
+        .mm-radio-item.active {
+            background: #1f3b43;  /* Тёмный, но спокойный акцент, как у кнопки "Бесплатный замер" */
+            border-color: #1f3b43;
+            color: white;
+        }
+
+        .mm-radio-item input {
+            display: none;
+        }
+
+        /* ЦЕНА */
+        .mm-price-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #6f8b94;
+            margin-bottom: 5px;
+        }
+
+        .mm-price-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f3b43;
+            line-height: 1.2;
+        }
+
+        .mm-price-value small {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .mm-note {
+            font-size: 10px;
+            color: #9aabb2;
+            margin-top: 12px;
+            border-top: 1px solid #eef2f4;
+            padding-top: 12px;
+        }
+
+        /* КНОПКА — КАК НА САЙТЕ (ЧЁРНО-СЕРАЯ) */
+        .mm-btn {
+            background: #2c3e44;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: white;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.15s;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .mm-btn:hover {
+            background: #1f2f35;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 580px) {
+            .mm-calc-grid {
+                flex-direction: column;
+            }
+            .mm-price-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!--  КАЛЬКУЛЯТОР - ВСТАВЛЯТЬ ЭТОТ БЛОК ЦЕЛИКОМ  -->
+<div class="mm-calc">
+    <div class="mm-calc-card">
+        <div class="mm-calc-header">
+            <h4>🧮 Рассчитать стоимость мебели</h4>
+            <p>Выберите параметры — предварительная цена обновится автоматически</p>
+        </div>
+
+        <div class="mm-calc-grid">
+            <!-- Левая колонка с опциями -->
+            <div class="mm-calc-options">
+                <!-- Тип мебели -->
+                <div class="mm-opt-group">
+                    <div class="mm-opt-label">Тип мебели</div>
+                    <div class="mm-radio-list" id="mm-type-list">
+                        <!-- Данные подставятся через JS -->
+                    </div>
+                </div>
+                <!-- Материал фасада -->
+                <div class="mm-opt-group">
+                    <div class="mm-opt-label">Материал фасада</div>
+                    <div class="mm-radio-list" id="mm-material-list"></div>
+                </div>
+                <!-- Размер помещения -->
+                <div class="mm-opt-group">
+                    <div class="mm-opt-label">Площадь помещения</div>
+                    <div class="mm-radio-list" id="mm-size-list"></div>
+                </div>
+
+                <button class="mm-btn" id="mm-exact-btn">📞 Запросить точный расчёт</button>
+            </div>
+
+            <!-- Правая колонка: итоговая цена -->
+            <div class="mm-calc-result">
+                <div class="mm-price-label">Ориентировочная стоимость</div>
+                <div class="mm-price-value" id="mm-price-display">
+                    <small>₽</small> 150 000
+                </div>
+                <div class="mm-note">
+                    ⚡ Окончательная цена после замера<br>
+                    Бесплатный выезд дизайнера
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------------------------------------------------------------
+        // ЦЕНОВАЯ МАТРИЦА (реалистичная, на основе данных из ваших файлов)
+        // ---------------------------------------------------------------
+        const priceMatrix = {
+            kitchen: {   // Кухня
+                ldsp_eco:    { small: 145000, medium: 189000, large: 245000, xlarge: 324000 },
+                ldsp_premium:{ small: 199000, medium: 269000, large: 325000, xlarge: 415000 },
+                oak:         { small: 245000, medium: 299000, large: 389000, xlarge: 499000 },
+                ash:         { small: 289000, medium: 359000, large: 445000, xlarge: 569000 }
+            },
+            wardrobe: {    // Шкаф / гардеробная
+                ldsp_eco:    { small: 125000, medium: 168000, large: 220000, xlarge: 290000 },
+                ldsp_premium:{ small: 165000, medium: 210000, large: 269000, xlarge: 349000 },
+                oak:         { small: 229000, medium: 285000, large: 345000, xlarge: 428000 },
+                ash:         { small: 270000, medium: 325000, large: 399000, xlarge: 489000 }
+            },
+            living: {      // Гостиная / кабинет
+                ldsp_eco:    { small: 140000, medium: 185000, large: 240000, xlarge: 310000 },
+                ldsp_premium:{ small: 190000, medium: 245000, large: 299000, xlarge: 382000 },
+                oak:         { small: 250000, medium: 314000, large: 375000, xlarge: 470000 },
+                ash:         { small: 299000, medium: 369000, large: 445000, xlarge: 540000 }
+            }
+        };
+
+        // Отображаемые названия (короткие и понятные)
+        const typeNames = {
+            kitchen: "Кухня",
+            wardrobe: "Шкаф / гардеробная",
+            living: "Гостиная / кабинет"
+        };
+        const materialNames = {
+            ldsp_eco: "ЛДСП эконом",
+            ldsp_premium: "ЛДСП премиум",
+            oak: "Массив дуба",
+            ash: "Массив ясеня"
+        };
+        const sizeNames = {
+            small: "до 8 м²",
+            medium: "8–15 м²",
+            large: "15–25 м²",
+            xlarge: "более 25 м²"
+        };
+
+        // Текущее состояние
+        let current = {
+            type: "kitchen",
+            material: "ldsp_eco",
+            size: "small"
+        };
+
+        // Функция форматирования цены
+        function formatPrice(p) {
+            return new Intl.NumberFormat('ru-RU').format(p);
+        }
+
+        // Обновить отображение цены
+        function updatePrice() {
+            const price = priceMatrix[current.type]?.[current.material]?.[current.size] || 150000;
+            const priceEl = document.getElementById("mm-price-display");
+            if (priceEl) {
+                priceEl.innerHTML = `<small>₽</small> ${formatPrice(price)}`;
+                // Лёгкая анимация (почти незаметная, без ярких эффектов)
+                priceEl.style.transform = "scale(1.01)";
+                setTimeout(() => { if(priceEl) priceEl.style.transform = ""; }, 120);
+            }
+        }
+
+        // Построить интерфейс (радио-кнопки)
+        function buildUI() {
+            // Группа "Тип мебели"
+            const typeContainer = document.getElementById("mm-type-list");
+            if (typeContainer) {
+                typeContainer.innerHTML = "";
+                for (const [key, label] of Object.entries(typeNames)) {
+                    const isActive = (current.type === key);
+                    const btn = createRadioButton(label, isActive, () => {
+                        current.type = key;
+                        updatePrice();
+                        syncActiveState();
+                    });
+                    typeContainer.appendChild(btn);
+                }
+            }
+
+            // Группа "Материал"
+            const materialContainer = document.getElementById("mm-material-list");
+            if (materialContainer) {
+                materialContainer.innerHTML = "";
+                for (const [key, label] of Object.entries(materialNames)) {
+                    const isActive = (current.material === key);
+                    const btn = createRadioButton(label, isActive, () => {
+                        current.material = key;
+                        updatePrice();
+                        syncActiveState();
+                    });
+                    materialContainer.appendChild(btn);
+                }
+            }
+
+            // Группа "Размер"
+            const sizeContainer = document.getElementById("mm-size-list");
+            if (sizeContainer) {
+                sizeContainer.innerHTML = "";
+                for (const [key, label] of Object.entries(sizeNames)) {
+                    const isActive = (current.size === key);
+                    const btn = createRadioButton(label, isActive, () => {
+                        current.size = key;
+                        updatePrice();
+                        syncActiveState();
+                    });
+                    sizeContainer.appendChild(btn);
+                }
+            }
+
+            syncActiveState();
+            updatePrice();
+        }
+
+        // Создать один элемент радиокнопки (div стилизованный)
+        function createRadioButton(text, isActive, onClick) {
+            const div = document.createElement("div");
+            div.className = "mm-radio-item";
+            if (isActive) div.classList.add("active");
+            div.innerText = text;
+            div.addEventListener("click", () => {
+                onClick();
+            });
+            return div;
+        }
+
+        // Синхронизировать активные классы у всех кнопок (на случай внешнего обновления)
+        function syncActiveState() {
+            // Обновляем тип
+            const typeBtns = document.querySelectorAll("#mm-type-list .mm-radio-item");
+            const typeKeys = Object.keys(typeNames);
+            typeBtns.forEach((btn, idx) => {
+                const key = typeKeys[idx];
+                if (key === current.type) btn.classList.add("active");
+                else btn.classList.remove("active");
+            });
+
+            // Материал
+            const materialBtns = document.querySelectorAll("#mm-material-list .mm-radio-item");
+            const materialKeys = Object.keys(materialNames);
+            materialBtns.forEach((btn, idx) => {
+                const key = materialKeys[idx];
+                if (key === current.material) btn.classList.add("active");
+                else btn.classList.remove("active");
+            });
+
+            // Размер
+            const sizeBtns = document.querySelectorAll("#mm-size-list .mm-radio-item");
+            const sizeKeys = Object.keys(sizeNames);
+            sizeBtns.forEach((btn, idx) => {
+                const key = sizeKeys[idx];
+                if (key === current.size) btn.classList.add("active");
+                else btn.classList.remove("active");
+            });
+        }
+
+        // Кнопка "Точный расчёт" (имитация)
+        function setupExactButton() {
+            const btn = document.getElementById("mm-exact-btn");
+            if (!btn) return;
+            btn.addEventListener("click", () => {
+                const typeName = typeNames[current.type];
+                const materialName = materialNames[current.material];
+                const sizeName = sizeNames[current.size];
+                const price = priceMatrix[current.type]?.[current.material]?.[current.size] || 150000;
+                alert(`🔍 Предварительный расчёт:\n\n${typeName}\n${materialName}\nПлощадь: ${sizeName}\n\n💰 Стоимость: ${formatPrice(price)} ₽\n\n✅ Для точного расчёта и бесплатного замера оставьте заявку на сайте или позвоните нам.\n📞 8 800 200-14-10`);
+            });
+        }
+
+        // Запуск
+        buildUI();
+        setupExactButton();
+    })();
+</script>
+</body>
+</html>
